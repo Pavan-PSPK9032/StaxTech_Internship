@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Smart To-Do List</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      background: linear-gradient(to right, #0077b6, #00b4d8);
+      color: white;
+      padding-bottom: 80px;
+    }
+
+    .app-header {
+      text-align: center;
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      position: sticky;
+      top: 0;
+    }
+
+    .home-btn {
+      background: white;
+      color: #0077b6;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      float: left;
+      margin: 50px 10px 10px 0;
+    }
+
+    #tasks {
+      padding: 20px;
+    }
+
+    .task {
+      background: white;
+      color: black;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .task-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .task-buttons button {
+      border: none;
+      background: none;
+      font-size: 18px;
+      cursor: pointer;
+      color: #0077b6;
+    }
+
+    .fab {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: #03045e;
+      color: white;
+      border: none;
+      font-size: 30px;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      cursor: pointer;
+    }
+
+    .modal {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .modal input {
+      width: 90%;
+      padding: 15px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: none;
+      margin-bottom: 10px;
+    }
+
+    .modal button {
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+      background: #00b4d8;
+      color: white;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-header">
+    <button class="home-btn" onclick="goHome()">🏠 Home</button>
+    <h2>📝 Smart To-Do List</h2>
+  </div>
+
+  <div id="tasks"></div>
+
+  <button class="fab" onclick="openTaskModal()">＋</button>
+
+  <div id="taskModal" class="modal hidden">
+    <input type="text" id="taskInput" placeholder="Enter your task..." />
+    <div>
+      <button onclick="saveTask()">Save</button>
+      <button onclick="closeTaskModal()">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    const taskModal = document.getElementById("taskModal");
+    const taskInput = document.getElementById("taskInput");
+    const tasksDiv = document.getElementById("tasks");
+
+    let editIndex = null;
+
+    function openTaskModal(index = null) {
+      taskModal.classList.remove("hidden");
+      if (index !== null) {
+        taskInput.value = JSON.parse(localStorage.getItem("tasks"))[index];
+        editIndex = index;
+      } else {
+        taskInput.value = "";
+        editIndex = null;
+      }
+    }
+
+    function closeTaskModal() {
+      taskModal.classList.add("hidden");
+    }
+
+    function saveTask() {
+      let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+      const text = taskInput.value.trim();
+      if (!text) return;
+
+      if (editIndex !== null) {
+        tasks[editIndex] = text;
+      } else {
+        tasks.push(text);
+      }
+
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+      closeTaskModal();
+      loadTasks();
+    }
+
+    function deleteTask(index) {
+      let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+      tasks.splice(index, 1);
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+      loadTasks();
+    }
+
+    function loadTasks() {
+      const tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+      tasksDiv.innerHTML = tasks.map((text, i) => `
+        <div class="task">
+          <span>${text}</span>
+          <div class="task-buttons">
+            <button onclick="openTaskModal(${i})">✏️</button>
+            <button onclick="deleteTask(${i})">🗑️</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function goHome() {
+      window.location.href = "index.html"; // Or your main page route
+    }
+
+    window.onload = loadTasks;
+  </script>
+</body>
+</html>
